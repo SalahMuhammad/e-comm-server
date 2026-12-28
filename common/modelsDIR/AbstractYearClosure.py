@@ -112,8 +112,7 @@ class _ActiveManager(models.Manager):
 	def get_queryset(self):
 		queryset = MyQuerySet(self.model, using=self._db)
 
-		first_item = queryset.first()
-		field_name = _key_name_lookup(first_item) if first_item else None
+		field_name = _key_name_lookup(self.model)
 
 		locked_periods = ClosurePeriod.objects.filter(is_locked=True)
 
@@ -143,8 +142,7 @@ class _SpecificPeriodManager(models.Manager):
 
 		instance = get_object_or_404(ClosurePeriod, pk=settings.CLOSEURE_PERIOD_INSTANCE_ID)
 
-		first_item = queryset.first()
-		field_name = _key_name_lookup(first_item) if first_item else None
+		field_name = _key_name_lookup(self.model)
 
 		locked_q = Q()
 		if field_name:
@@ -216,19 +214,13 @@ def _check_if_period_is_locked(model, action='create'):
 			raise ValidationError({"detail": "This record belongs to a locked financial period and cannot be deleted."})
 
 
-def _key_name_lookup(instance):
-	if getattr(instance, "date", None):
-		return "date"
-	elif getattr(instance, "issue_date", None):
-		return "issue_date"
-	elif getattr(instance, "invoice", None):
-		return "invoice__issue_date"
-	elif getattr(instance, "date_in", None):
-		return "date_in"
-	elif getattr(instance, "maintenance", None):
-		return "maintenance__date_in"
-	else:
-		raise ValueError("unknown key name _key_name_lookup(): line 121")
+def _key_name_lookup(model):
+    field_names = {f.name for f in model._meta.get_fields()}
+
+    for candidate in ("date", "issue_date", "invoice__issue_date", "date_in", "maintenance__date_in"):
+        if candidate in field_names:
+            return candidate
+    return None
 
 
 

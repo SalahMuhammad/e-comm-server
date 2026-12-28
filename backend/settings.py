@@ -160,8 +160,8 @@ DATABASES = {
         'NAME': 'e-commerce',
         'USER': 'postgres',
         'PASSWORD': 'BeWithAllah',
-        'HOST': 'db',
-        # 'HOST': 'localhost',
+        # 'HOST': 'db',
+        'HOST': 'localhost',
         'PORT': '5432'
     }
 }
@@ -328,6 +328,6 @@ else:
     json_data = {}
 
 CONFIGJSON                  = json_data
-YEAR_COLSEURE_SETTINGS      = CONFIGJSON.get("year_closeure_settings", None).get("fetch", None)
-ACTIVE_ONLY                 = YEAR_COLSEURE_SETTINGS['active_only']
-CLOSEURE_PERIOD_INSTANCE_ID = YEAR_COLSEURE_SETTINGS['period_instance_id']
+YEAR_COLSEURE_SETTINGS      = CONFIGJSON.get("year_closeure_settings", {}).get("fetch", {})
+ACTIVE_ONLY                 = YEAR_COLSEURE_SETTINGS.get('active_only', 0)
+CLOSEURE_PERIOD_INSTANCE_ID = YEAR_COLSEURE_SETTINGS.get('period_instance_id', None)
